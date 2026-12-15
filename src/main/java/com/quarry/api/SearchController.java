@@ -1,6 +1,8 @@
 package com.quarry.api;
 
 import com.quarry.cache.LruCache;
+import com.quarry.search.SearchMode;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,14 +31,16 @@ public class SearchController {
 
     @GetMapping("/search")
     public SearchResult search(@RequestParam(required = false) String q,
-                               @RequestParam(defaultValue = "10") int k) {
+                               @RequestParam(defaultValue = "10") int k,
+                               @RequestParam(defaultValue = "keyword") String mode) {
         String query = validateQuery(q);
         validateK(k);
+        SearchMode m = validateMode(mode);
 
         long start = System.nanoTime();
-        SearchService.Outcome outcome = service.search(query, k, "keyword");
+        SearchService.Outcome outcome = service.search(query, k, m);
         double tookMs = (System.nanoTime() - start) / 1e6;
-        return new SearchResult(query, "keyword", k, List.copyOf(service.queryTerms(query)), tookMs,
+        return new SearchResult(query, m.id(), k, List.copyOf(service.queryTerms(query)), tookMs,
                 outcome.cached(), outcome.hits().size(), outcome.hits());
     }
 
@@ -48,8 +52,18 @@ public class SearchController {
         s.put("postings", engine.index().totalPostings());
         s.put("avgDocLength", engine.index().avgDocLength());
         s.put("indexFileBytes", engine.indexFileBytes());
+        s.put("indexSizeBytes", engine.indexFileBytes() + engine.vectorFileBytes());
         s.put("bm25", Map.of("k1", engine.bm25Params().k1(), "b", engine.bm25Params().b()));
         s.put("tokenizer", engine.tokenizer().signature());
+        Map<String, Object> vec = new LinkedHashMap<>();
+        vec.put("enabled", engine.vectorsEnabled());
+        vec.put("search", engine.vectorSearchName());
+        if (engine.vectorsEnabled()) {
+            vec.put("model", engine.vectorStore().signature());
+            vec.put("dimension", engine.vectorStore().dimension());
+            vec.put("vectorFileBytes", engine.vectorFileBytes());
+        }
+        s.put("vectors", vec);
         s.put("startupMs", engine.startupMillis());
         LruCache.Stats c = service.cacheStats();
         Map<String, Object> cache = new LinkedHashMap<>();
@@ -79,6 +93,19 @@ public class SearchController {
             throw ApiException.badRequest("parameter 'q' must be at most " + max + " characters");
         }
         return query;
+    }
+
+    private SearchMode validateMode(String mode) {
+        SearchMode m;
+        try {
+            m = SearchMode.parse(mode);
+        } catch (IllegalArgumentException e) {
+            throw ApiException.badRequest("parameter 'mode' must be one of keyword, vector, hybrid");
+        }
+        if (m != SearchMode.KEYWORD && !engine.vectorsEnabled()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "vector search is turned off on this server");
+        }
+        return m;
     }
 
     private void validateK(int k) {

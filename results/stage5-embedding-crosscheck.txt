@@ -1,0 +1,10 @@
+# Embedding cross-check (stage 5a)
+date: 2026-12-15
+model file: models/all-minilm-l6-v2/model.onnx sha256 759c3cd2b7fe7e93933ad23c4c9181b7396442a2ed746ec7c1d46192c469c46e
+           (Xenova/all-MiniLM-L6-v2 ONNX export, via Maven Central dev.langchain4j:langchain4j-embeddings-all-minilm-l6-v2:1.25.0-beta35)
+
+1. Tokenizer: com.quarry.vector.WordPieceTokenizer vs Hugging Face tokenizers 0.23.3 (Python) on the same tokenizer.json,
+   truncation 256, all 5,183 SciFact documents + 1,109 queries = 6,292 texts: 0 mismatching id sequences.
+2. Embeddings: every 50th SciFact document (104 docs) from index/scifact.vec (Java, batched with padding, batch 32)
+   vs Python onnxruntime 1.32.0 on the same model, unpadded, mean pooling + L2 norm:
+   minimum cosine similarity 0.99999964.

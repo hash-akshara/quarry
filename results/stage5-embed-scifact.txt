@@ -1,0 +1,14 @@
+# Quarry stage 5: corpus embedding
+date: 2026-12-15T05:46:14.551208625Z
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+logical cores: 4
+jvm max heap: 3420 MiB
+os: Linux 6.18.44-fc-v1782 (amd64)
+java: OpenJDK 64-Bit Server VM 21.0.13.1
+dataset: data/scifact
+model: all-MiniLM-L6-v2:onnx:mean:l2:max256
+documents: 5183
+dimension: 384
+batch size: 32
+embedding time: 116.3 s (44.6 docs/s)
+vector file: index/scifact.vec (8011092 bytes)

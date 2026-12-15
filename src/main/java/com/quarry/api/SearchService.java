@@ -4,6 +4,7 @@ import com.quarry.cache.LruCache;
 import com.quarry.data.Document;
 import com.quarry.rank.ScoredDoc;
 import com.quarry.search.Highlighter;
+import com.quarry.search.SearchMode;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ public class SearchService {
     static final int SNIPPET_CHARS = 320;
 
     /** What a cached result depends on. The query is normalized so trivial variants share an entry. */
-    public record CacheKey(String query, int k, String mode) {
+    public record CacheKey(String query, int k, SearchMode mode) {
     }
 
     public record Hit(int rank, String id, String title, double score,
@@ -53,7 +54,7 @@ public class SearchService {
         return query.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
-    public Outcome search(String query, int k, String mode) {
+    public Outcome search(String query, int k, SearchMode mode) {
         CacheKey key = new CacheKey(normalize(query), k, mode);
         if (cacheEnabled) {
             List<Hit> cached = cache.get(key);
@@ -81,7 +82,7 @@ public class SearchService {
     }
 
     private List<Hit> compute(CacheKey key) {
-        List<ScoredDoc> top = engine.keyword(key.query(), key.k());
+        List<ScoredDoc> top = engine.search(key.mode(), key.query(), key.k());
         Set<String> terms = highlighter.queryTerms(key.query());
         List<Hit> hits = new ArrayList<>(top.size());
         for (int i = 0; i < top.size(); i++) {

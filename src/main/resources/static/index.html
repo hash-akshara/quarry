@@ -20,7 +20,9 @@
         <button type="submit">Search</button>
       </div>
       <fieldset id="modes" class="modes" aria-label="Search mode">
-        <label><input type="radio" name="mode" value="keyword" checked> Keyword</label>
+        <label title="BM25 over words"><input type="radio" name="mode" value="keyword" checked> Keyword</label>
+        <label title="Embedding similarity (all-MiniLM-L6-v2)"><input type="radio" name="mode" value="vector"> Meaning</label>
+        <label title="Keyword and meaning merged with reciprocal rank fusion"><input type="radio" name="mode" value="hybrid"> Hybrid</label>
       </fieldset>
     </form>
 

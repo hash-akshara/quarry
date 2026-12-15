@@ -30,6 +30,7 @@ class SearchApiTest {
     static void props(DynamicPropertyRegistry r) {
         r.add("quarry.data-dir", () -> Path.of("src/test/resources/tiny").toAbsolutePath().toString());
         r.add("quarry.index-file", () -> tmp.resolve("tiny.idx").toString());
+        r.add("quarry.vector.enabled", () -> "false");
     }
 
     @Autowired
@@ -116,6 +117,28 @@ class SearchApiTest {
             mvc.perform(get("/search").param("q", "vitamin").param("k", k))
                     .andExpect(status().isBadRequest());
         }
+    }
+
+    @Test
+    void unknownModeIs400() throws Exception {
+        mvc.perform(get("/search").param("q", "vitamin").param("mode", "magic"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("parameter 'mode' must be one of keyword, vector, hybrid"));
+    }
+
+    @Test
+    void vectorModeWhenVectorsAreOffIs503() throws Exception {
+        mvc.perform(get("/search").param("q", "vitamin").param("mode", "vector"))
+                .andExpect(status().isServiceUnavailable());
+        mvc.perform(get("/search").param("q", "vitamin").param("mode", "hybrid"))
+                .andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
+    void modeIsCaseInsensitive() throws Exception {
+        mvc.perform(get("/search").param("q", "vitamin").param("mode", "KEYWORD"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mode").value("keyword"));
     }
 
     @Test
