@@ -1,5 +1,7 @@
 # Quarry
 
+**Live demo:** https://quarry-production-757dec30.up.railway.app (Railway free plan; it sleeps when idle, so the first request after a pause is slower while it wakes up).
+
 A search engine for scientific abstracts, written from scratch in Java 21. It finds documents by
 keyword (BM25), by meaning (sentence embeddings), or both (reciprocal rank fusion), and returns
 the top 10 in about a millisecond for keyword search.
