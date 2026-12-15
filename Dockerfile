@@ -34,8 +34,16 @@ COPY --from=assets --chown=quarry /app/data/scifact/corpus.jsonl /app/data/scifa
 COPY --from=assets --chown=quarry /app/models /app/models
 COPY --from=assets --chown=quarry /app/index /app/index
 USER quarry
+# Memory budget for a 512 MB container (Railway Free). Measured: ONNX Runtime holds about
+# 175 MB of native memory for the model; after a full GC the live heap was 107 MB under
+# heavy k=100 traffic. So: 160 MB heap, capped metaspace / code cache / stacks, 2 malloc
+# arenas, 32 request threads, and a 500-entry result cache. Peak RSS in testing: about 430 MB.
+# On an OutOfMemoryError the JVM exits so the platform restarts it instead of hanging.
 ENV PORT=8080 \
-    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+    QUARRY_CACHE_CAPACITY=500 \
+    SERVER_TOMCAT_THREADS_MAX=32 \
+    MALLOC_ARENA_MAX=2 \
+    JAVA_TOOL_OPTIONS="-Xms64m -Xmx160m -Xss512k -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -XX:MaxDirectMemorySize=32m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=30s CMD curl -fsS http://localhost:${PORT}/health || exit 1
 ENTRYPOINT ["java", "-jar", "/app/quarry.jar"]

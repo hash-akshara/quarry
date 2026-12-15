@@ -64,7 +64,8 @@ are in [`results/`](results). Data: BEIR SciFact (5,183 abstracts, 300 test quer
 
 ### Container
 
-- The image is 810 MB on disk.
+- The image is 810 MB on disk. The Dockerfile pins the JVM for a 512 MB container: 160 MB heap, capped metaspace, code cache and stacks, 2 malloc arenas, 32 request threads and a 500-entry cache. ONNX Runtime holds about 175 MB of native memory for the model.
+- With those limits, 10,800 requests from 30 concurrent clients (all three modes, k = 10 and 100) at 512 MB and 1 CPU all returned 200. Peak RSS was 449 MB, with no OOM kill.
 - With a 512 MB limit and 1 CPU, it starts in 13 s and used 414 MiB after 600 keyword and hybrid queries, without being killed.
 - At 0.1 CPU, the CPU share of some free hosts, startup took 129 s. Uncached hybrid queries then had a median of 949 ms.
 - Details are in [`results/stage6-container.md`](results/stage6-container.md).
@@ -196,6 +197,13 @@ Set these in `application.properties` or as environment variables, for example `
 | `quarry.vector.search` | exact | `exact` or `hnsw` |
 | `quarry.vector.hnsw.m`, `.ef-construction`, `.ef-search` | 16, 200, 100 | HNSW parameters |
 | `quarry.vector.rrf-k`, `quarry.vector.fusion-depth` | 60, 100 | Hybrid fusion |
+
+## Deploying to Railway (free plan)
+
+1. In Railway, create a New Project, choose Deploy from GitHub repo, and pick this repo. Railway finds the `Dockerfile` and builds it. The build downloads SciFact and the model, then embeds the corpus, which takes several minutes.
+2. The app reads Railway's `PORT` variable (`server.port=${PORT:8080}`), so no port setting is needed.
+3. Under Settings → Networking → Generate Domain, create the public URL.
+4. Under Settings → Serverless, turn on sleeping when idle, so the service stops between visits and stays within the free usage.
 
 ## Deploying to Google Cloud Run
 
