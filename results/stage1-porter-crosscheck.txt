@@ -1,0 +1,13 @@
+# Porter stemmer cross-check (stage 1)
+date: 2026-12-15
+method: every distinct lowercase ASCII word ([A-Za-z]+) in SciFact corpus.jsonl + queries.jsonl
+        stemmed by com.quarry.text.PorterStemmer and by two independent Python implementations.
+
+words compared: 30622
+vs NLTK 3.10.4 PorterStemmer(mode=MARTIN_EXTENSIONS)  (Porter's own reference C version, which Lucene also follows): 0 mismatches
+vs PyStemmer 3.2.1 Snowball "porter" (original 1980 algorithm):                                                   127 mismatches
+vs NLTK 3.10.4 PorterStemmer(mode=ORIGINAL_ALGORITHM):                                                            127 mismatches
+
+The 127 differences are the reference version's documented departures from the paper,
+e.g. "-logi" -> "-log" (aetiology: aetiolog vs aetiologi), "-bli" -> "-ble" (assembly: assembl vs assembli),
+and leaving 2-letter words alone (as: as vs a).

@@ -1,0 +1,22 @@
+# Quarry stage 1: index build
+date: 2026-12-15T05:03:35.189564998Z
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+logical cores: 4
+jvm max heap: 3420 MiB
+os: Linux 6.18.44-fc-v1782 (amd64)
+java: OpenJDK 64-Bit Server VM 21.0.13.1
+tokenizer: quarry-v1:split-unicode:lower:stop-en33:porter
+
+documents: 5183
+vocabulary (distinct terms): 26406
+postings (term, doc) pairs: 512990
+total tokens: 849965
+avg doc length (tokens): 163.99
+corpus file size: 8023073 bytes
+index file size: 1388273 bytes
+
+load corpus: 221.3 ms
+build index runs (ms): 673.6 561.4 528.9 517.2 452.0
+build index median: 528.9 ms over 5 run(s)
+save index: 121.6 ms
+load index: 66.6 ms

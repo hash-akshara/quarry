@@ -1,0 +1,8 @@
+target/
+data/*
+!data/README.md
+index/
+*.idx
+.idea/
+*.iml
+.DS_Store
