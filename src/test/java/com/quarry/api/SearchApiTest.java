@@ -167,6 +167,29 @@ class SearchApiTest {
     }
 
     @Test
+    void autocompleteCompletesLastWord() throws Exception {
+        mvc.perform(get("/autocomplete").param("prefix", "Vitamin D def"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.suggestions[0].text").value("vitamin d deficiency"));
+        mvc.perform(get("/autocomplete").param("prefix", "insu"))
+                .andExpect(jsonPath("$.suggestions[0].text").value("insulin"))
+                .andExpect(jsonPath("$.suggestions[0].weight").value(1));
+        mvc.perform(get("/autocomplete").param("prefix", "qqq"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.suggestions.length()").value(0));
+    }
+
+    @Test
+    void autocompleteValidation() throws Exception {
+        mvc.perform(get("/autocomplete")).andExpect(status().isBadRequest());
+        mvc.perform(get("/autocomplete").param("prefix", " ")).andExpect(status().isBadRequest());
+        mvc.perform(get("/autocomplete").param("prefix", "a".repeat(101))).andExpect(status().isBadRequest());
+        mvc.perform(get("/autocomplete").param("prefix", "vit").param("limit", "0")).andExpect(status().isBadRequest());
+        mvc.perform(get("/autocomplete").param("prefix", "vit").param("limit", "21")).andExpect(status().isBadRequest());
+        mvc.perform(get("/autocomplete").param("prefix", "vit").param("limit", "x")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void healthIsUp() throws Exception {
         mvc.perform(get("/health"))
                 .andExpect(status().isOk())

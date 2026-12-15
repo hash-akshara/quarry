@@ -100,3 +100,80 @@
   // Exposed for the autocomplete module.
   window.quarry = { search, input, form };
 })();
+
+// Autocomplete: suggestions under the search box, with arrow keys, Enter and Escape.
+(() => {
+  "use strict";
+  const { search, input, form } = window.quarry;
+  const list = document.createElement("ul");
+  list.className = "suggestions";
+  list.id = "suggestions";
+  list.setAttribute("role", "listbox");
+  list.hidden = true;
+  input.parentElement.appendChild(list);
+  input.setAttribute("aria-autocomplete", "list");
+  input.setAttribute("aria-controls", "suggestions");
+
+  let items = [];
+  let active = -1;
+  let timer = null;
+  let seq = 0;
+
+  function close() {
+    list.hidden = true;
+    list.replaceChildren();
+    items = [];
+    active = -1;
+  }
+
+  function highlight(i) {
+    active = i;
+    [...list.children].forEach((li, j) => li.setAttribute("aria-selected", String(j === i)));
+  }
+
+  function choose(text) {
+    input.value = text;
+    close();
+    const mode = form.querySelector('input[name="mode"]:checked')?.value || "keyword";
+    search(text, mode, true);
+  }
+
+  async function fetchSuggestions() {
+    const prefix = input.value;
+    if (!prefix.trim() || /\s$/.test(prefix)) { close(); return; }
+    const mine = ++seq;
+    try {
+      const res = await fetch("/autocomplete?" + new URLSearchParams({ prefix, limit: "8" }));
+      if (!res.ok || mine !== seq) return;
+      const data = await res.json();
+      items = data.suggestions.map((s) => s.text);
+      list.replaceChildren();
+      items.forEach((text, i) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.textContent = text;
+        li.addEventListener("mousedown", (e) => { e.preventDefault(); choose(text); });
+        li.addEventListener("mouseenter", () => highlight(i));
+        list.appendChild(li);
+      });
+      list.hidden = items.length === 0;
+      active = -1;
+    } catch (e) {
+      close();
+    }
+  }
+
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(fetchSuggestions, 120);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (list.hidden) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); highlight((active + 1) % items.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); highlight((active - 1 + items.length) % items.length); }
+    else if (e.key === "Enter" && active >= 0) { e.preventDefault(); choose(items[active]); }
+    else if (e.key === "Escape") { close(); }
+  });
+  input.addEventListener("blur", () => setTimeout(close, 100));
+  form.addEventListener("submit", close);
+})();
