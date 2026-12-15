@@ -1,8 +1,8 @@
 package com.quarry.data;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -119,7 +119,7 @@ public final class BeirLoader {
                 JsonNode node;
                 try {
                     node = JSON.readTree(line);
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     throw new DatasetFormatException(where(file, lineNo) + "invalid JSON: " + e.getOriginalMessage(), e);
                 }
                 if (node == null || !node.isObject()) {
@@ -137,7 +137,7 @@ public final class BeirLoader {
         if (value == null || value.isNull()) {
             throw new DatasetFormatException(where(file, lineNo) + "missing field '" + field + "'");
         }
-        String text = value.asText();
+        String text = value.asString();
         if (text.isBlank() && field.equals("_id")) {
             throw new DatasetFormatException(where(file, lineNo) + "blank '_id'");
         }
@@ -146,7 +146,7 @@ public final class BeirLoader {
 
     private static String optionalText(JsonNode node, String field) {
         JsonNode value = node.get(field);
-        return value == null || value.isNull() ? "" : value.asText();
+        return value == null || value.isNull() ? "" : value.asString();
     }
 
     private static String where(Path file, int lineNo) {

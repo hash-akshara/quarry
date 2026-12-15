@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quarry: search scientific abstracts</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Quarry</h1>
+      <p class="tagline">Search 5,183 scientific abstracts from BEIR SciFact</p>
+    </header>
+
+    <form id="search-form" role="search" autocomplete="off">
+      <div class="box">
+        <input id="q" name="q" type="search" placeholder="e.g. vitamin D and fracture risk"
+               aria-label="Search query" maxlength="500" autofocus>
+        <button type="submit">Search</button>
+      </div>
+      <fieldset id="modes" class="modes" aria-label="Search mode">
+        <label><input type="radio" name="mode" value="keyword" checked> Keyword</label>
+      </fieldset>
+    </form>
+
+    <p id="status" class="status" aria-live="polite"></p>
+    <ol id="results" class="results"></ol>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

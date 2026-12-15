@@ -1,0 +1,50 @@
+:root {
+  --ink: #1d232a;
+  --muted: #5d6874;
+  --line: #e3e7eb;
+  --accent: #1f5f8b;
+  --mark: #fff0b3;
+  --bg: #fbfbfa;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 780px; margin: 0 auto; padding: 48px 20px 80px; }
+header h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+.tagline { margin: 4px 0 24px; color: var(--muted); }
+.box { display: flex; gap: 8px; position: relative; }
+.box input {
+  flex: 1; font-size: 1.05rem; padding: 12px 14px;
+  border: 1px solid #c9d0d6; border-radius: 8px; background: #fff;
+}
+.box input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.box button {
+  font-size: 1rem; padding: 0 20px; border: 0; border-radius: 8px;
+  background: var(--accent); color: #fff; cursor: pointer;
+}
+.box button:hover { filter: brightness(1.1); }
+.modes { border: 0; padding: 0; margin: 12px 0 0; display: flex; gap: 6px; }
+.modes label {
+  font-size: 0.9rem; padding: 4px 12px; border: 1px solid var(--line);
+  border-radius: 999px; cursor: pointer; background: #fff; color: var(--muted);
+}
+.modes input { position: absolute; opacity: 0; pointer-events: none; }
+.modes label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.modes label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.status { color: var(--muted); font-size: 0.9rem; min-height: 1.2em; margin: 20px 0 8px; }
+.status.error { color: #a4262c; }
+.results { list-style: none; padding: 0; margin: 0; }
+.results li { padding: 16px 0; border-top: 1px solid var(--line); }
+.results h2 { font-size: 1.05rem; margin: 0 0 6px; line-height: 1.35; }
+.meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.snippet { margin: 0; line-height: 1.5; color: #333b44; font-size: 0.95rem; }
+mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2px; }
+.suggestions {
+  position: absolute; top: 100%; left: 0; right: 0; margin: 4px 0 0; padding: 4px 0;
+  list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.08); z-index: 10;
+}
+.suggestions li { padding: 6px 14px; cursor: pointer; }
+.suggestions li[aria-selected="true"], .suggestions li:hover { background: #eef3f7; }
