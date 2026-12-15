@@ -1,6 +1,6 @@
 # Stage 2: BM25 on BEIR SciFact
 
-Hardware and timestamps are in each `*.txt` file. Tokenizer: Unicode split, lowercase, Lucene 33 stop words, Porter.
+Data: official BEIR scifact.zip (MD5 5f7d1de60b170fc8027bb7898e2efca1). Hardware and timestamps are in each `*.txt` file. Tokenizer: Unicode split, lowercase, Lucene 33 stop words, Porter.
 Title and abstract indexed as one field. Metrics re-checked with pytrec_eval (pytrec_eval-terrier 0.5.11) on the saved `.run` file: identical to 4 decimals.
 
 | Run | Params chosen on | Test nDCG@10 | Test Recall@100 |

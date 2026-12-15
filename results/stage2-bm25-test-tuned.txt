@@ -1,5 +1,5 @@
 # Quarry stage 2: BM25 evaluation
-date: 2026-12-15T05:20:11.535996787Z
+date: 2026-12-15T05:28:40.826339531Z
 cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
 logical cores: 4
 jvm max heap: 3420 MiB
@@ -12,4 +12,4 @@ documents: 5183
 queries evaluated: 300
 nDCG@10: 0.6778
 Recall@100: 0.9242
-wall time for all queries (single thread, includes JIT warm-up): 0.128 s
+wall time for all queries (single thread, includes JIT warm-up): 0.131 s

@@ -1,5 +1,5 @@
 # Quarry stage 2: BM25 grid search on TRAIN queries only
-date: 2026-12-15T05:19:55.868858422Z
+date: 2026-12-15T05:28:43.181877488Z
 cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
 logical cores: 4
 jvm max heap: 3420 MiB
