@@ -33,6 +33,7 @@ json.dump([q["text"] for q in qs if q["_id"] in ids], open("loadtest/queries.jso
   echo "java: $(java -version 2>&1 | grep -v 'Picked up' | head -1)"
   echo "k6: $(k6 version | head -1)"
   echo "note: server and k6 run on the same machine and share its cores"
+  echo "mode: $MODE"
   echo "measure: $DURATION per run after a $WARMUP warm-up; closed loop, no think time"
 } > "$OUT/hardware.txt"
 

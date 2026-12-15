@@ -1,0 +1,16 @@
+2026-12-15T06:37:56.332Z  INFO 13505 --- [quarry] [           main] com.quarry.api.QuarryApplication         : Starting QuarryApplication using Java 21.0.13.1 with PID 13505 (/home/user/quarry/target/quarry-0.1.0-SNAPSHOT.jar started by root in /home/user/quarry)
+2026-12-15T06:37:56.337Z  INFO 13505 --- [quarry] [           main] com.quarry.api.QuarryApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-15T06:37:57.375Z  INFO 13505 --- [quarry] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8089 (http)
+2026-12-15T06:37:57.395Z  INFO 13505 --- [quarry] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-15T06:37:57.395Z  INFO 13505 --- [quarry] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-15T06:37:57.428Z  INFO 13505 --- [quarry] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1012 ms
+2026-12-15T06:37:58.720Z  INFO 13505 --- [quarry] [           main] com.quarry.api.SearchEngine              : loaded 5183 documents, 26406 terms, vector search exact in 1157 ms
+2026-12-15T06:37:59.353Z  INFO 13505 --- [quarry] [           main] com.quarry.api.AutocompleteController    : autocomplete: 34107 words, 103408 trie nodes, built in 631 ms
+2026-12-15T06:37:59.426Z  INFO 13505 --- [quarry] [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-12-15T06:37:59.728Z  INFO 13505 --- [quarry] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8089 (http) with context path '/'
+2026-12-15T06:37:59.750Z  INFO 13505 --- [quarry] [           main] com.quarry.api.QuarryApplication         : Started QuarryApplication in 3.91 seconds (process running for 4.462)
+2026-12-15T06:38:00.016Z  INFO 13505 --- [quarry] [nio-8089-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-15T06:38:00.016Z  INFO 13505 --- [quarry] [nio-8089-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-15T06:38:00.021Z  INFO 13505 --- [quarry] [nio-8089-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 5 ms
+2026-12-15T06:38:40.303Z  INFO 13505 --- [quarry] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-15T06:38:40.313Z  INFO 13505 --- [quarry] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
