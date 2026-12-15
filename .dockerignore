@@ -1,0 +1,10 @@
+target/
+data/
+index/
+models/
+results/
+docs/
+loadtest/
+.git/
+*.iml
+.idea/

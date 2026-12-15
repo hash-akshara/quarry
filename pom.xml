@@ -79,6 +79,8 @@
         <version>${spring-boot.version}</version>
         <configuration>
           <mainClass>com.quarry.api.QuarryApplication</mainClass>
+          <!-- ZIP layout uses PropertiesLauncher, so -Dloader.main can run the CLI tools from the same jar. -->
+          <layout>ZIP</layout>
         </configuration>
         <executions>
           <execution>
