@@ -23,5 +23,5 @@ mkdir -p /tmp/allenai && tar xzf data.tar.gz -C /tmp/allenai
 python3 scripts/scifact_from_allenai.py /tmp/allenai/data data/scifact
 ```
 
-Option B gives 5,183 documents, 300 test queries (the SciFact dev claims) and 339 relevance pairs.
-Its queries.jsonl holds only the 300 test queries; the BEIR zip also includes train claims.
+Option B gives 5,183 documents, 1,109 queries, `qrels/train.tsv` (809 train claims, 919 pairs, used only
+for tuning) and `qrels/test.tsv` (300 test claims, the SciFact dev split, 339 pairs, used for reporting).

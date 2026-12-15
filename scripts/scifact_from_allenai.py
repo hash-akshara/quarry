@@ -6,8 +6,10 @@ is the original SciFact *dev* split (300 claims), and its relevance labels are
 each claim's cited_doc_ids. This script reproduces that:
 
   corpus.jsonl    {"_id", "title", "text"}  text = abstract sentences joined by spaces
-  queries.jsonl   {"_id", "text"}           dev claims
-  qrels/test.tsv  query-id  corpus-id  score(=1), duplicates removed
+  queries.jsonl   {"_id", "text"}           train + dev claims
+  qrels/train.tsv query-id  corpus-id  score(=1)   from train claims (for tuning)
+  qrels/test.tsv  query-id  corpus-id  score(=1)   from dev claims (for reporting)
+Duplicate (query, doc) pairs are removed.
 
 Usage:
   curl -O https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz
@@ -33,27 +35,34 @@ def main(src: str, dst: str) -> None:
                                    "text": " ".join(d["abstract"])}, ensure_ascii=False) + "\n")
             n_docs += 1
 
-    pairs = []
-    with open(os.path.join(src, "claims_dev.jsonl"), encoding="utf-8") as fin, \
-            open(os.path.join(dst, "queries.jsonl"), "w", encoding="utf-8") as fout:
-        n_queries = 0
-        for line in fin:
-            if not line.strip():
-                continue
-            c = json.loads(line)
-            fout.write(json.dumps({"_id": str(c["id"]), "text": c["claim"]}, ensure_ascii=False) + "\n")
-            n_queries += 1
-            for doc_id in c["cited_doc_ids"]:
-                pair = (str(c["id"]), str(doc_id))
-                if pair not in pairs:
-                    pairs.append(pair)
+    seen_queries = set()
+    with open(os.path.join(dst, "queries.jsonl"), "w", encoding="utf-8") as fq:
+        counts = {}
+        for split, name in (("train", "claims_train.jsonl"), ("test", "claims_dev.jsonl")):
+            pairs = []
+            n_queries = 0
+            with open(os.path.join(src, name), encoding="utf-8") as fin:
+                for line in fin:
+                    if not line.strip():
+                        continue
+                    c = json.loads(line)
+                    qid = str(c["id"])
+                    if qid in seen_queries:
+                        sys.exit(f"query id {qid} appears in more than one split")
+                    seen_queries.add(qid)
+                    fq.write(json.dumps({"_id": qid, "text": c["claim"]}, ensure_ascii=False) + "\n")
+                    n_queries += 1
+                    for doc_id in c["cited_doc_ids"]:
+                        pair = (qid, str(doc_id))
+                        if pair not in pairs:
+                            pairs.append(pair)
+            with open(os.path.join(dst, "qrels", split + ".tsv"), "w", encoding="utf-8") as fout:
+                fout.write("query-id\tcorpus-id\tscore\n")
+                for q, d in pairs:
+                    fout.write(f"{q}\t{d}\t1\n")
+            counts[split] = (n_queries, len(pairs))
 
-    with open(os.path.join(dst, "qrels", "test.tsv"), "w", encoding="utf-8") as fout:
-        fout.write("query-id\tcorpus-id\tscore\n")
-        for q, d in pairs:
-            fout.write(f"{q}\t{d}\t1\n")
-
-    print(f"docs={n_docs} queries={n_queries} qrels={len(pairs)}")
+    print(f"docs={n_docs} " + " ".join(f"{k}: queries={q} qrels={p}" for k, (q, p) in counts.items()))
 
 
 if __name__ == "__main__":

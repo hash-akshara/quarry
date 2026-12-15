@@ -1,0 +1,15 @@
+# Quarry stage 2: BM25 evaluation
+date: 2026-12-15T05:20:11.535996787Z
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+logical cores: 4
+jvm max heap: 3420 MiB
+os: Linux 6.18.44-fc-v1782 (amd64)
+java: OpenJDK 64-Bit Server VM 21.0.13.1
+dataset: data/scifact split=test
+tokenizer: quarry-v1:split-unicode:lower:stop-en33:porter
+bm25: k1=1.400 b=0.400 idf=ln(1+(N-df+0.5)/(df+0.5))
+documents: 5183
+queries evaluated: 300
+nDCG@10: 0.6778
+Recall@100: 0.9242
+wall time for all queries (single thread, includes JIT warm-up): 0.128 s
