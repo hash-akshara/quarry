@@ -1,0 +1,1 @@
+{"documents":5183,"vocabularySize":26406,"postings":512990,"avgDocLength":163.99093189272622,"indexFileBytes":1388273,"bm25":{"k1":1.2,"b":0.75},"tokenizer":"quarry-v1:split-unicode:lower:stop-en33:porter","startupMs":288,"cache":{"enabled":false,"capacity":0,"size":0,"hits":0,"misses":0,"evictions":0,"hitRate":0.0}}

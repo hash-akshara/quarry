@@ -1,0 +1,8 @@
+date: 2026-12-15T05:36:47Z
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+logical cores: 4
+memory: 16087 MiB
+java: openjdk version "21.0.13.1" 2026-11-17
+k6: k6 v1.5.0 (commit/7961cefa12, go1.25.5, linux/amd64)
+note: server and k6 run on the same machine and share its cores
+measure: 30s per run after a 10s warm-up; closed loop, no think time

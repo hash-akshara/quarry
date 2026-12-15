@@ -129,6 +129,21 @@ class SearchApiTest {
     }
 
     @Test
+    void repeatedQueryIsServedFromCacheAndCounted() throws Exception {
+        mvc.perform(get("/search").param("q", "Insulin   RESISTANCE").param("k", "5"))
+                .andExpect(jsonPath("$.cached").value(false));
+        mvc.perform(get("/search").param("q", "insulin resistance").param("k", "5"))
+                .andExpect(jsonPath("$.cached").value(true))
+                .andExpect(jsonPath("$.results[0].id").value("d2"));
+        // a different k is a different entry
+        mvc.perform(get("/search").param("q", "insulin resistance").param("k", "6"))
+                .andExpect(jsonPath("$.cached").value(false));
+        mvc.perform(get("/stats"))
+                .andExpect(jsonPath("$.cache.enabled").value(true))
+                .andExpect(jsonPath("$.cache.hits", greaterThanOrEqualTo(1)));
+    }
+
+    @Test
     void healthIsUp() throws Exception {
         mvc.perform(get("/health"))
                 .andExpect(status().isOk())
