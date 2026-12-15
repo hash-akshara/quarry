@@ -60,6 +60,17 @@ public final class VectorStore {
         return VectorMath.dot(query, data, i);
     }
 
+    /** Dot product of stored vectors i and j, without copying. */
+    public float dotRows(int i, int j) {
+        int a = i * dimension;
+        int b = j * dimension;
+        float s = 0;
+        for (int d = 0; d < dimension; d++) {
+            s += data[a + d] * data[b + d];
+        }
+        return s;
+    }
+
     float[] raw() {
         return data;
     }
